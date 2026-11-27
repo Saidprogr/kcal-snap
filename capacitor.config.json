@@ -3,7 +3,7 @@
   "appName": "Счётчик калорий",
   "webDir": "static",
   "server": {
-    "androidScheme": "http",
+    "androidScheme": "https",
     "cleartext": true
   },
   "android": {
