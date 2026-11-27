@@ -420,14 +420,13 @@ async def create_checkout(user_id: str, plan_code: str, provider: str) -> Dict[s
             "checkout_url": body.get("confirmation", {}).get("confirmation_url"),
         }
 
-    # Stripe (International cards)
+    # Stripe (International cards — works with STRIPE_SECRET_KEY alone or optional STRIPE_PRICE_*)
     if provider == "stripe":
+        if not STRIPE_SECRET_KEY:
+            raise ValueError("Stripe не настроен. Добавьте STRIPE_SECRET_KEY в .env / Render.")
         price_id = STRIPE_PRICE_MONTHLY if plan_code == "pro_monthly" else STRIPE_PRICE_YEARLY
-        if not STRIPE_SECRET_KEY or not price_id:
-            raise ValueError("Stripe не настроен. Добавьте STRIPE_SECRET_KEY и STRIPE_PRICE_* в .env.")
         form_data = {
             "mode": "subscription",
-            "line_items[0][price]": price_id,
             "line_items[0][quantity]": "1",
             "success_url": f"{APP_PUBLIC_URL}/?payment=success",
             "cancel_url": f"{APP_PUBLIC_URL}/?payment=cancel",
@@ -435,6 +434,16 @@ async def create_checkout(user_id: str, plan_code: str, provider: str) -> Dict[s
             "metadata[user_id]": user_id,
             "metadata[plan_code]": plan_code,
         }
+        if price_id:
+            form_data["line_items[0][price]"] = price_id
+        else:
+            form_data["line_items[0][price_data][currency]"] = "usd"
+            form_data["line_items[0][price_data][unit_amount]"] = str(int(round(plan["price_usd"] * 100)))
+            form_data["line_items[0][price_data][recurring][interval]"] = (
+                "year" if plan_code == "pro_yearly" else "month"
+            )
+            form_data["line_items[0][price_data][product_data][name]"] = f"Kcal Snap {plan['title']}"
+
         async with httpx.AsyncClient(timeout=20.0) as client:
             resp = await client.post(
                 "https://api.stripe.com/v1/checkout/sessions",
@@ -529,7 +538,7 @@ def get_public_auth_billing_config() -> Dict[str, Any]:
         "google_enabled": bool(GOOGLE_CLIENT_ID),
         "providers": {
             "yookassa": bool(YOOKASSA_SHOP_ID and YOOKASSA_SECRET_KEY),
-            "stripe": bool(STRIPE_SECRET_KEY and (STRIPE_PRICE_MONTHLY or STRIPE_PRICE_YEARLY)),
+            "stripe": bool(STRIPE_SECRET_KEY),
             "crypto": bool(CRYPTOBOT_API_TOKEN or NOWPAYMENTS_API_KEY),
             "demo": True,
         },
