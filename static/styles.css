@@ -1545,3 +1545,223 @@ select:focus-visible {
 .switch input:checked + .switch-slider::before {
   transform: translateX(20px);
 }
+
+/* ==========================================================================
+   3 ADAPTIVE LAYOUTS: Desktop (>=960px), Mobile Web (<960px), Native APK
+   ========================================================================== */
+.desktop-sidebar {
+  display: none;
+}
+
+.desktop-grid-2 {
+  display: block;
+}
+
+/* 1. DESKTOP DASHBOARD (>= 960px): Fixed left sidebar + wide 2-column grid */
+@media (min-width: 960px) {
+  body {
+    background: var(--bg);
+  }
+
+  .desktop-sidebar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 248px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    z-index: 30;
+  }
+
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 8px;
+  }
+
+  .sidebar-brand-mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--black);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .sidebar-brand-mark span {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    display: block;
+  }
+
+  .sidebar-brand-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .sidebar-brand-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+
+  .sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .snav-btn {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 16px;
+    border: none;
+    border-radius: 14px;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .snav-btn:hover {
+    background: var(--surface-alt);
+    color: var(--text);
+  }
+
+  .snav-btn.is-active {
+    background: var(--black);
+    color: var(--white);
+    font-weight: 700;
+  }
+
+  .sidebar-footer {
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .bottom-nav,
+  .mobile-only-btn {
+    display: none !important;
+  }
+
+  .app-shell {
+    max-width: none;
+    margin-left: 248px;
+    padding: 32px 40px 48px;
+    border: none;
+  }
+
+  .tab-view {
+    max-width: 1060px;
+    margin: 0 auto;
+  }
+
+  .desktop-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 28px;
+    align-items: start;
+  }
+
+  .desktop-col-first-title {
+    margin-top: 0;
+  }
+
+  /* Desktop centered modal overlays instead of full-bleed mobile screens */
+  .overlay-screen.result-overlay {
+    background: rgba(10, 10, 10, 0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+  }
+
+  .overlay-screen.result-overlay .result-inner {
+    width: 100%;
+    max-width: 540px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 24px;
+  }
+
+  .overlay-screen.camera-overlay {
+    background: rgba(10, 10, 10, 0.72);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .overlay-screen.camera-overlay .camera-inner {
+    background: #0e0e0d;
+    border: 1px solid #262624;
+    border-radius: 26px;
+    padding: 20px;
+    height: auto;
+    max-height: 90vh;
+    max-width: 500px;
+  }
+}
+
+/* 2. MOBILE WEB (< 960px, non-APK): clean full-width edge-to-edge */
+@media (max-width: 959px) {
+  body:not(.is-apk) .app-shell {
+    max-width: 540px;
+    border: none;
+  }
+}
+
+/* 3. NATIVE ANDROID APK (body.is-apk): floating capsule dock + orange camera FAB + safe areas */
+body.is-apk {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  background: var(--bg);
+}
+
+body.is-apk .app-shell {
+  max-width: 100%;
+  border: none;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(112px + env(safe-area-inset-bottom));
+}
+
+body.is-apk .card,
+body.is-apk .macro-card {
+  border-radius: 22px;
+}
+
+body.is-apk .bottom-nav {
+  left: 14px;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  border-top: none;
+  border: 1px solid var(--border);
+  border-radius: 34px;
+  background: var(--surface);
+  padding: 6px 8px;
+}
+
+body.is-apk .bnav-camera {
+  background: var(--accent);
+  color: #ffffff;
+  width: 58px;
+  height: 58px;
+}
+
+body.is-apk .apk-hide {
+  display: none !important;
+}

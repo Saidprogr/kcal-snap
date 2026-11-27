@@ -11,13 +11,37 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <!-- ДЕСКТОПНЫЙ ЛЕВЫЙ САЙДБАР (виден только на ПК >= 960px) -->
+  <aside class="desktop-sidebar" aria-label="Навигация для ПК">
+    <div class="sidebar-brand">
+      <div class="sidebar-brand-mark" aria-hidden="true"><span></span></div>
+      <div>
+        <div class="sidebar-brand-title">Счётчик калорий</div>
+        <div class="sidebar-brand-sub">AI-дневник питания</div>
+      </div>
+    </div>
+
+    <button id="desktopCameraBtn" type="button" class="btn-primary" style="height:48px;min-height:48px;font-size:14.5px;">Добавить по фото</button>
+
+    <nav class="sidebar-nav" role="tablist">
+      <button class="snav-btn is-active" type="button" data-tab="today">Сегодня</button>
+      <button class="snav-btn" type="button" data-tab="diary">Дневник</button>
+      <button class="snav-btn" type="button" data-tab="ai">Нутрициолог</button>
+      <button class="snav-btn" type="button" data-tab="profile">Профиль</button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button id="desktopSettingsBtn" type="button" class="btn-secondary" style="width:100%;">Настройки</button>
+    </div>
+  </aside>
+
   <div class="app-shell">
     <!-- ЭКРАН 1: СЕГОДНЯ -->
     <main id="tab-today" class="tab-view">
       <header class="screen-header">
         <h1 class="screen-title">Сегодня</h1>
         <div style="display:flex;align-items:center;gap:6px;">
-          <button id="openSettingsBtn" class="btn-secondary" style="min-height:40px;padding:0 12px;font-size:13px;" type="button" aria-label="Настройки">
+          <button id="openSettingsBtn" class="btn-secondary mobile-only-btn" style="min-height:40px;padding:0 12px;font-size:13px;" type="button" aria-label="Настройки">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <circle cx="12" cy="12" r="3"/>
               <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
@@ -28,90 +52,96 @@
         </div>
       </header>
 
-      <!-- Полоса 7 дней недели -->
-      <div id="weekStrip" class="week-strip" role="tablist" aria-label="Дни недели"></div>
+      <div class="desktop-grid-2">
+        <div class="desktop-col">
+          <!-- Полоса 7 дней недели -->
+          <div id="weekStrip" class="week-strip" role="tablist" aria-label="Дни недели"></div>
 
-      <!-- Кольцо калорий -->
-      <section class="card hero-ring-card" aria-label="Калории за день">
-        <div>
-          <div id="heroCalorieNumber" class="big-num">2 000</div>
-          <p id="heroCalorieSub" class="hero-sub">ккал осталось из 2 000</p>
-        </div>
-        <div class="ring-wrap" aria-hidden="true">
-          <svg viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" stroke-width="10"/>
-            <circle
-              id="calorieRingProgress"
-              cx="50"
-              cy="50"
-              r="40"
-              fill="none"
-              stroke="var(--accent)"
-              stroke-width="10"
-              stroke-linecap="round"
-              stroke-dasharray="251.33"
-              stroke-dashoffset="251.33"
-              transform="rotate(-90 50 50)"
-            />
-          </svg>
-        </div>
-      </section>
+          <!-- Кольцо калорий -->
+          <section class="card hero-ring-card" aria-label="Калории за день">
+            <div>
+              <div id="heroCalorieNumber" class="big-num">2 000</div>
+              <p id="heroCalorieSub" class="hero-sub">ккал осталось из 2 000</p>
+            </div>
+            <div class="ring-wrap" aria-hidden="true">
+              <svg viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" stroke-width="10"/>
+                <circle
+                  id="calorieRingProgress"
+                  cx="50"
+                  cy="50"
+                  r="40"
+                  fill="none"
+                  stroke="var(--accent)"
+                  stroke-width="10"
+                  stroke-linecap="round"
+                  stroke-dasharray="251.33"
+                  stroke-dashoffset="251.33"
+                  transform="rotate(-90 50 50)"
+                />
+              </svg>
+            </div>
+          </section>
 
-      <!-- 3 карточки БЖУ -->
-      <section class="macro-grid" aria-label="БЖУ за день">
-        <div class="macro-card">
-          <span class="macro-label"><span class="dot dot-orange"></span>Белки</span>
-          <div id="dayProtein" class="med-num">0</div>
-          <span id="dayProteinGoal" class="macro-unit">г</span>
-        </div>
-        <div class="macro-card">
-          <span class="macro-label"><span class="dot dot-black"></span>Жиры</span>
-          <div id="dayFat" class="med-num">0</div>
-          <span id="dayFatGoal" class="macro-unit">г</span>
-        </div>
-        <div class="macro-card">
-          <span class="macro-label"><span class="dot dot-grey"></span>Углеводы</span>
-          <div id="dayCarbs" class="med-num">0</div>
-          <span id="dayCarbsGoal" class="macro-unit">г</span>
-        </div>
-      </section>
+          <!-- 3 карточки БЖУ -->
+          <section class="macro-grid" aria-label="БЖУ за день">
+            <div class="macro-card">
+              <span class="macro-label"><span class="dot dot-orange"></span>Белки</span>
+              <div id="dayProtein" class="med-num">0</div>
+              <span id="dayProteinGoal" class="macro-unit">г</span>
+            </div>
+            <div class="macro-card">
+              <span class="macro-label"><span class="dot dot-black"></span>Жиры</span>
+              <div id="dayFat" class="med-num">0</div>
+              <span id="dayFatGoal" class="macro-unit">г</span>
+            </div>
+            <div class="macro-card">
+              <span class="macro-label"><span class="dot dot-grey"></span>Углеводы</span>
+              <div id="dayCarbs" class="med-num">0</div>
+              <span id="dayCarbsGoal" class="macro-unit">г</span>
+            </div>
+          </section>
 
-      <!-- Трекер воды -->
-      <section id="waterCardSection" class="card water-card" aria-label="Трекер воды">
-        <div class="water-top">
-          <span class="water-title">Вода</span>
-          <span class="water-value"><strong id="waterAmount">0</strong> / <span id="waterGoal">2 100</span> мл</span>
+          <!-- Трекер воды -->
+          <section id="waterCardSection" class="card water-card" aria-label="Трекер воды">
+            <div class="water-top">
+              <span class="water-title">Вода</span>
+              <span class="water-value"><strong id="waterAmount">0</strong> / <span id="waterGoal">2 100</span> мл</span>
+            </div>
+            <div class="water-track">
+              <div id="waterProgressFill" class="water-fill"></div>
+            </div>
+            <div class="water-btns">
+              <button id="waterBtnSmall" type="button" class="btn-secondary" data-water-add="250">+250 мл</button>
+              <button id="waterBtnLarge" type="button" class="btn-secondary" data-water-add="500">+500 мл</button>
+              <button id="waterBtnMinus" type="button" class="btn-ghost" data-water-add="-250">−250</button>
+            </div>
+          </section>
         </div>
-        <div class="water-track">
-          <div id="waterProgressFill" class="water-fill"></div>
-        </div>
-        <div class="water-btns">
-          <button id="waterBtnSmall" type="button" class="btn-secondary" data-water-add="250">+250 мл</button>
-          <button id="waterBtnLarge" type="button" class="btn-secondary" data-water-add="500">+500 мл</button>
-          <button id="waterBtnMinus" type="button" class="btn-ghost" data-water-add="-250">−250</button>
-        </div>
-      </section>
 
-      <!-- Сегодня съедено -->
-      <h2 class="section-title">Сегодня съедено</h2>
-      <div id="diaryList" class="meal-list"></div>
+        <div class="desktop-col">
+          <!-- Сегодня съедено -->
+          <h2 class="section-title desktop-col-first-title">Сегодня съедено</h2>
+          <div id="diaryList" class="meal-list"></div>
 
-      <!-- Быстрое добавление (Избранное / Частые) -->
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;">
-        <h2 class="section-title" style="margin:0;">Быстрое добавление</h2>
-        <select id="quickMealTypeSelect" class="select-pill" style="width:auto;min-height:44px;padding:0 12px;" aria-label="Приём пищи">
-          <option value="breakfast">Завтрак</option>
-          <option value="lunch" selected>Обед</option>
-          <option value="dinner">Ужин</option>
-          <option value="snack">Перекус</option>
-        </select>
+          <!-- Быстрое добавление (Избранное / Частые) -->
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;">
+            <h2 class="section-title" style="margin:0;">Быстрое добавление</h2>
+            <select id="quickMealTypeSelect" class="select-pill" style="width:auto;min-height:44px;padding:0 12px;" aria-label="Приём пищи">
+              <option value="breakfast">Завтрак</option>
+              <option value="lunch" selected>Обед</option>
+              <option value="dinner">Ужин</option>
+              <option value="snack">Перекус</option>
+            </select>
+          </div>
+          <div class="segmented" style="margin-top:10px;">
+            <button type="button" class="seg-btn is-active" data-quick-tab="favorites">Избранное</button>
+            <button type="button" class="seg-btn" data-quick-tab="frequent">Частые</button>
+          </div>
+          <div id="favoritesList" class="quick-list"></div>
+          <div id="frequentList" class="quick-list" hidden></div>
+        </div>
       </div>
-      <div class="segmented" style="margin-top:10px;">
-        <button type="button" class="seg-btn is-active" data-quick-tab="favorites">Избранное</button>
-        <button type="button" class="seg-btn" data-quick-tab="frequent">Частые</button>
-      </div>
-      <div id="favoritesList" class="quick-list"></div>
-      <div id="frequentList" class="quick-list" hidden></div>
     </main>
 
     <!-- ЭКРАН 2: ДНЕВНИК (История и графики) -->
@@ -691,7 +721,7 @@
         </div>
       </div>
 
-      <div class="card setting-group">
+      <div class="card setting-group apk-hide">
         <div class="setting-label">Android-приложение (APK)</div>
         <p class="screen-eyebrow" style="margin:0;">Установите приложение на Android для работы с камерой и уведомлениями.</p>
         <a href="./downloads/kcal-snap.apk" download="kcal-snap.apk" class="btn-primary" style="text-decoration:none;">Скачать Android (APK)</a>

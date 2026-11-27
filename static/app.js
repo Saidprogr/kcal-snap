@@ -75,9 +75,12 @@
     voiceMode: false,
   };
 
-  // Bottom nav & tabs
+  // Bottom nav & desktop sidebar nav
   const bnavBtns = document.querySelectorAll(".bnav-btn");
+  const snavBtns = document.querySelectorAll(".snav-btn");
   const openCameraNavBtn = document.getElementById("openCameraNavBtn");
+  const desktopCameraBtn = document.getElementById("desktopCameraBtn");
+  const desktopSettingsBtn = document.getElementById("desktopSettingsBtn");
   const tabViews = {
     today: document.getElementById("tab-today"),
     diary: document.getElementById("tab-diary"),
@@ -204,6 +207,9 @@
   }
 
   function init() {
+    if (isNative) {
+      document.body.classList.add("is-apk");
+    }
     initTheme();
     const defaultMeal = guessMealTypeByTime();
     mealTypeSelect.value = defaultMeal;
@@ -229,6 +235,9 @@
 
   function switchTab(tabName) {
     bnavBtns.forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.tab === tabName);
+    });
+    snavBtns.forEach((btn) => {
       btn.classList.toggle("is-active", btn.dataset.tab === tabName);
     });
     Object.entries(tabViews).forEach(([k, el]) => {
@@ -362,8 +371,14 @@
 
   function bindEvents() {
     bnavBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+    snavBtns.forEach((btn) => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     streakBadgeBtn.addEventListener("click", () => switchTab("profile"));
     openCameraNavBtn.addEventListener("click", openCameraOverlay);
+    desktopCameraBtn?.addEventListener("click", openCameraOverlay);
+    desktopSettingsBtn?.addEventListener("click", () => {
+      const ov = document.getElementById("settingsOverlay");
+      if (ov) ov.hidden = false;
+    });
     closeCameraBtn.addEventListener("click", closeCameraOverlay);
 
     toggleVoiceModeBtn.addEventListener("click", () => {
