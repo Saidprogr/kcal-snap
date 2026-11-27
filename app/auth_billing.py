@@ -31,15 +31,17 @@ PLANS = {
     "pro_monthly": {
         "code": "pro_monthly",
         "title": "Pro — 1 месяц",
-        "price_rub": 390,
-        "price_usd": 4.99,
+        "price_rub": 90,
+        "price_azn": 0.90,
+        "price_usd": 0.55,
         "days": 30,
     },
     "pro_yearly": {
         "code": "pro_yearly",
         "title": "Pro — 1 год",
-        "price_rub": 2990,
-        "price_usd": 39.99,
+        "price_rub": 490,
+        "price_azn": 5.00,
+        "price_usd": 2.99,
         "days": 365,
     },
 }
@@ -427,7 +429,7 @@ async def create_checkout(user_id: str, plan_code: str, provider: str) -> Dict[s
             raise ValueError("Stripe не настроен. Добавьте STRIPE_SECRET_KEY в .env / Render.")
         price_id = STRIPE_PRICE_MONTHLY if plan_code == "pro_monthly" else STRIPE_PRICE_YEARLY
         form_data = {
-            "mode": "subscription",
+            "mode": "subscription" if price_id else "payment",
             "line_items[0][quantity]": "1",
             "success_url": f"{APP_PUBLIC_URL}/?payment=success",
             "cancel_url": f"{APP_PUBLIC_URL}/?payment=cancel",
@@ -438,11 +440,8 @@ async def create_checkout(user_id: str, plan_code: str, provider: str) -> Dict[s
         if price_id:
             form_data["line_items[0][price]"] = price_id
         else:
-            form_data["line_items[0][price_data][currency]"] = "usd"
-            form_data["line_items[0][price_data][unit_amount]"] = str(int(round(plan["price_usd"] * 100)))
-            form_data["line_items[0][price_data][recurring][interval]"] = (
-                "year" if plan_code == "pro_yearly" else "month"
-            )
+            form_data["line_items[0][price_data][currency]"] = "azn"
+            form_data["line_items[0][price_data][unit_amount]"] = str(int(round(plan["price_azn"] * 100)))
             form_data["line_items[0][price_data][product_data][name]"] = f"Kcal Snap {plan['title']}"
 
         async with httpx.AsyncClient(timeout=20.0) as client:
