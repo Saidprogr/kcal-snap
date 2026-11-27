@@ -11,11 +11,13 @@ import httpx
 
 from app.config import (
     APP_PUBLIC_URL,
+    CRYPTOBOT_API_TOKEN,
     DATA_DIR,
     DB_PATH,
     FREE_AI_DAILY_LIMIT,
     GOOGLE_CLIENT_ID,
     GOOGLE_CLIENT_SECRET,
+    NOWPAYMENTS_API_KEY,
     PRO_AI_DAILY_LIMIT,
     STRIPE_PRICE_MONTHLY,
     STRIPE_PRICE_YEARLY,
@@ -449,6 +451,66 @@ async def create_checkout(user_id: str, plan_code: str, provider: str) -> Dict[s
             "checkout_url": body.get("url"),
         }
 
+    # Crypto (CryptoBot or NOWPayments — USDT / TON / BTC / ETH)
+    if provider == "crypto":
+        if CRYPTOBOT_API_TOKEN:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                resp = await client.post(
+                    "https://pay.crypt.bot/api/createInvoice",
+                    headers={"Crypto-Pay-API-Token": CRYPTOBOT_API_TOKEN},
+                    json={
+                        "currency_type": "fiat",
+                        "fiat": "USD",
+                        "amount": f"{plan['price_usd']:.2f}",
+                        "accepted_assets": "USDT,TON,BTC,ETH",
+                        "description": f"Kcal Snap {plan['title']}",
+                        "payload": f"{user_id}|{plan_code}",
+                        "paid_btn_name": "callback",
+                        "paid_btn_url": f"{APP_PUBLIC_URL}/?payment=success",
+                    },
+                )
+            if not resp.is_success or not resp.json().get("ok"):
+                raise ValueError(f"Ошибка CryptoBot ({resp.status_code}).")
+            inv = resp.json()["result"]
+            return {
+                "mode": "redirect",
+                "provider": "cryptobot",
+                "payment_id": str(inv.get("invoice_id")),
+                "checkout_url": inv.get("pay_url") or inv.get("bot_invoice_url"),
+            }
+
+        if NOWPAYMENTS_API_KEY:
+            async with httpx.AsyncClient(timeout=20.0) as client:
+                resp = await client.post(
+                    "https://api.nowpayments.io/v1/invoice",
+                    headers={
+                        "x-api-key": NOWPAYMENTS_API_KEY,
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "price_amount": plan["price_usd"],
+                        "price_currency": "usd",
+                        "order_id": f"{user_id}|{plan_code}|{uuid.uuid4().hex[:6]}",
+                        "order_description": f"Kcal Snap {plan['title']}",
+                        "ipn_callback_url": f"{APP_PUBLIC_URL}/api/billing/webhook/nowpayments",
+                        "success_url": f"{APP_PUBLIC_URL}/?payment=success",
+                        "cancel_url": f"{APP_PUBLIC_URL}/?payment=cancel",
+                    },
+                )
+            if not resp.is_success:
+                raise ValueError(f"Ошибка NOWPayments ({resp.status_code}).")
+            inv = resp.json()
+            return {
+                "mode": "redirect",
+                "provider": "nowpayments",
+                "payment_id": str(inv.get("id")),
+                "checkout_url": inv.get("invoice_url"),
+            }
+
+        raise ValueError(
+            "Криптооплата не настроена. Добавьте CRYPTOBOT_API_TOKEN или NOWPAYMENTS_API_KEY в .env / Render."
+        )
+
     raise ValueError("Неподдерживаемый способ оплаты.")
 
 
@@ -468,6 +530,7 @@ def get_public_auth_billing_config() -> Dict[str, Any]:
         "providers": {
             "yookassa": bool(YOOKASSA_SHOP_ID and YOOKASSA_SECRET_KEY),
             "stripe": bool(STRIPE_SECRET_KEY and (STRIPE_PRICE_MONTHLY or STRIPE_PRICE_YEARLY)),
+            "crypto": bool(CRYPTOBOT_API_TOKEN or NOWPAYMENTS_API_KEY),
             "demo": True,
         },
         "plans": list(PLANS.values()),

@@ -313,6 +313,39 @@ async def webhook_stripe(request: Request):
     return {"received": True}
 
 
+@app.post("/api/billing/webhook/cryptobot")
+async def webhook_cryptobot(request: Request):
+    body = await request.json()
+    if body.get("update_type") == "invoice_paid":
+        payload_obj = body.get("payload") or {}
+        raw_meta = str(payload_obj.get("payload") or "")
+        if "|" in raw_meta:
+            uid, plan_code = raw_meta.split("|", 1)
+            activate_pro_plan(
+                user_id=uid,
+                plan_code=plan_code,
+                provider="cryptobot",
+                external_id=str(payload_obj.get("invoice_id") or ""),
+            )
+    return {"received": True}
+
+
+@app.post("/api/billing/webhook/nowpayments")
+async def webhook_nowpayments(request: Request):
+    body = await request.json()
+    if body.get("payment_status") in ("finished", "confirmed"):
+        order_id = str(body.get("order_id") or "")
+        parts = order_id.split("|")
+        if len(parts) >= 2:
+            activate_pro_plan(
+                user_id=parts[0],
+                plan_code=parts[1],
+                provider="nowpayments",
+                external_id=str(body.get("payment_id") or ""),
+            )
+    return {"received": True}
+
+
 @app.get("/api/ai/usage")
 async def read_ai_usage(request: Request):
     user_id, actor = _resolve_actor(request)

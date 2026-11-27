@@ -32,6 +32,7 @@
   const payMethodBtns = document.querySelectorAll("[data-provider]");
   const statusYookassa = document.getElementById("statusYookassa");
   const statusStripe = document.getElementById("statusStripe");
+  const statusCrypto = document.getElementById("statusCrypto");
   const checkoutSubmitBtn = document.getElementById("checkoutSubmitBtn");
   const billingPaymentsHistory = document.getElementById("billingPaymentsHistory");
   const paymentsList = document.getElementById("paymentsList");
@@ -248,6 +249,10 @@
       if (publicConfig.providers?.stripe && statusStripe) {
         statusStripe.textContent = "Доступно";
         statusStripe.classList.add("is-ready");
+      }
+      if (publicConfig.providers?.crypto && statusCrypto) {
+        statusCrypto.textContent = "Доступно";
+        statusCrypto.classList.add("is-ready");
       }
     } catch (_e) {}
   }

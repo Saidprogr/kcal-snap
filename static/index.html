@@ -601,13 +601,17 @@
       <div>
         <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Способ оплаты</div>
         <div class="payment-methods" id="paymentMethodsList">
+          <button type="button" class="pay-method-btn" data-provider="stripe">
+            <span><strong>Международная карта (Visa / Mastercard)</strong><br><small>Stripe · Apple Pay, Google Pay</small></span>
+            <span id="statusStripe" class="pay-status-tag">Ключ в .env</span>
+          </button>
+          <button type="button" class="pay-method-btn" data-provider="crypto">
+            <span><strong>Криптовалюта (USDT / TON / BTC)</strong><br><small>CryptoBot или NOWPayments</small></span>
+            <span id="statusCrypto" class="pay-status-tag">Ключ в .env</span>
+          </button>
           <button type="button" class="pay-method-btn" data-provider="yookassa">
             <span><strong>Карта РФ / СБП (ЮKassa)</strong><br><small>Мир, Visa, Mastercard, СБП</small></span>
             <span id="statusYookassa" class="pay-status-tag">Ключ в .env</span>
-          </button>
-          <button type="button" class="pay-method-btn" data-provider="stripe">
-            <span><strong>Международная карта (Stripe)</strong><br><small>Visa, Mastercard, Apple Pay, Google Pay</small></span>
-            <span id="statusStripe" class="pay-status-tag">Ключ в .env</span>
           </button>
           <button type="button" class="pay-method-btn is-selected" data-provider="demo">
             <span><strong>Тестовая оплата (Sandbox)</strong><br><small>Мгновенная активация Pro для проверки</small></span>

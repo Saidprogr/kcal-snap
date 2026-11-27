@@ -180,7 +180,7 @@ class EmailAuthRequest(BaseModel):
 
 class CheckoutRequest(BaseModel):
     plan_code: Literal["pro_monthly", "pro_yearly"] = "pro_monthly"
-    provider: Literal["demo", "yookassa", "stripe"] = "demo"
+    provider: Literal["demo", "yookassa", "stripe", "crypto"] = "demo"
 
 
 class AIProviderUpdate(BaseModel):
