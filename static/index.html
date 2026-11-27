@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#FFFFFF">
+  <title>Счётчик калорий</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ЭКРАН 1: СЕГОДНЯ -->
+    <main id="tab-today" class="tab-view">
+      <header class="screen-header">
+        <h1 class="screen-title">Сегодня</h1>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <button id="openSettingsBtn" class="btn-secondary" style="min-height:40px;padding:0 12px;font-size:13px;" type="button" aria-label="Настройки">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+            </svg>
+            Настройки
+          </button>
+          <button id="streakBadgeBtn" class="streak-pill" type="button">0 дней подряд</button>
+        </div>
+      </header>
+
+      <!-- Полоса 7 дней недели -->
+      <div id="weekStrip" class="week-strip" role="tablist" aria-label="Дни недели"></div>
+
+      <!-- Кольцо калорий -->
+      <section class="card hero-ring-card" aria-label="Калории за день">
+        <div>
+          <div id="heroCalorieNumber" class="big-num">2 000</div>
+          <p id="heroCalorieSub" class="hero-sub">ккал осталось из 2 000</p>
+        </div>
+        <div class="ring-wrap" aria-hidden="true">
+          <svg viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="none" stroke="var(--border)" stroke-width="10"/>
+            <circle
+              id="calorieRingProgress"
+              cx="50"
+              cy="50"
+              r="40"
+              fill="none"
+              stroke="var(--accent)"
+              stroke-width="10"
+              stroke-linecap="round"
+              stroke-dasharray="251.33"
+              stroke-dashoffset="251.33"
+              transform="rotate(-90 50 50)"
+            />
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3 карточки БЖУ -->
+      <section class="macro-grid" aria-label="БЖУ за день">
+        <div class="macro-card">
+          <span class="macro-label"><span class="dot dot-orange"></span>Белки</span>
+          <div id="dayProtein" class="med-num">0</div>
+          <span id="dayProteinGoal" class="macro-unit">г</span>
+        </div>
+        <div class="macro-card">
+          <span class="macro-label"><span class="dot dot-black"></span>Жиры</span>
+          <div id="dayFat" class="med-num">0</div>
+          <span id="dayFatGoal" class="macro-unit">г</span>
+        </div>
+        <div class="macro-card">
+          <span class="macro-label"><span class="dot dot-grey"></span>Углеводы</span>
+          <div id="dayCarbs" class="med-num">0</div>
+          <span id="dayCarbsGoal" class="macro-unit">г</span>
+        </div>
+      </section>
+
+      <!-- Трекер воды -->
+      <section id="waterCardSection" class="card water-card" aria-label="Трекер воды">
+        <div class="water-top">
+          <span class="water-title">Вода</span>
+          <span class="water-value"><strong id="waterAmount">0</strong> / <span id="waterGoal">2 100</span> мл</span>
+        </div>
+        <div class="water-track">
+          <div id="waterProgressFill" class="water-fill"></div>
+        </div>
+        <div class="water-btns">
+          <button id="waterBtnSmall" type="button" class="btn-secondary" data-water-add="250">+250 мл</button>
+          <button id="waterBtnLarge" type="button" class="btn-secondary" data-water-add="500">+500 мл</button>
+          <button id="waterBtnMinus" type="button" class="btn-ghost" data-water-add="-250">−250</button>
+        </div>
+      </section>
+
+      <!-- Сегодня съедено -->
+      <h2 class="section-title">Сегодня съедено</h2>
+      <div id="diaryList" class="meal-list"></div>
+
+      <!-- Быстрое добавление (Избранное / Частые) -->
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:24px;">
+        <h2 class="section-title" style="margin:0;">Быстрое добавление</h2>
+        <select id="quickMealTypeSelect" class="select-pill" style="width:auto;min-height:44px;padding:0 12px;" aria-label="Приём пищи">
+          <option value="breakfast">Завтрак</option>
+          <option value="lunch" selected>Обед</option>
+          <option value="dinner">Ужин</option>
+          <option value="snack">Перекус</option>
+        </select>
+      </div>
+      <div class="segmented" style="margin-top:10px;">
+        <button type="button" class="seg-btn is-active" data-quick-tab="favorites">Избранное</button>
+        <button type="button" class="seg-btn" data-quick-tab="frequent">Частые</button>
+      </div>
+      <div id="favoritesList" class="quick-list"></div>
+      <div id="frequentList" class="quick-list" hidden></div>
+    </main>
+
+    <!-- ЭКРАН 2: ДНЕВНИК (История и графики) -->
+    <section id="tab-diary" class="tab-view" hidden>
+      <p id="historyRangeLabel" class="screen-eyebrow">Последние 7 дней</p>
+      <div class="screen-header">
+        <h1 class="screen-title">Дневник</h1>
+        <button id="statsAiReviewBtn" type="button" class="btn-secondary">Разбор AI</button>
+      </div>
+
+      <div class="segmented" style="margin-bottom:14px;">
+        <button type="button" class="seg-btn is-active" data-history-days="7">Неделя</button>
+        <button type="button" class="seg-btn" data-history-days="30">Месяц</button>
+      </div>
+
+      <div class="card">
+        <p class="screen-eyebrow">В среднем в день</p>
+        <div style="display:flex;align-items:baseline;gap:6px;margin-top:4px;">
+          <span id="avgCalories" class="big-num">0</span>
+          <span style="font-size:16px;font-weight:700;">ккал</span>
+        </div>
+        <div id="caloriesBarChart" class="history-bar-wrap"></div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <p class="screen-eyebrow">Баланс БЖУ за период</p>
+        <div class="donut-grid">
+          <div id="macrosDonutChart" class="donut-holder"></div>
+          <div id="macrosDonutLegend" class="donut-legend"></div>
+        </div>
+      </div>
+
+      <h2 class="section-title">Предыдущие дни</h2>
+      <div id="previousDaysList" class="kv-list"></div>
+    </section>
+
+    <!-- ЭКРАН 3: НУТРИЦИОЛОГ (AI-функции) -->
+    <section id="tab-ai" class="tab-view" hidden>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <p class="screen-eyebrow">Знает вашу цель и норму</p>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <select id="aiProviderSelect" class="select-pill" style="width:auto;min-height:36px;padding:0 10px;font-size:12.5px;" aria-label="AI модель">
+            <option value="auto">AI: Авто</option>
+            <option value="gemini">Gemini</option>
+            <option value="openai">ChatGPT</option>
+            <option value="anthropic">Claude</option>
+            <option value="openrouter">OpenRouter</option>
+            <option value="groq">Groq (GPT-OSS 120B)</option>
+            <option value="nvidia">NVIDIA NIM</option>
+            <option value="deepseek">DeepSeek</option>
+          </select>
+          <span id="aiUsagePill" class="quota-label">AI 0/10</span>
+        </div>
+      </div>
+      <h1 class="screen-title" style="margin-bottom:14px;">Нутрициолог</h1>
+
+      <div class="segmented segmented-scroll" style="margin-bottom:16px;">
+        <button type="button" class="seg-btn is-active" data-ai-subtab="chat">Чат</button>
+        <button type="button" class="seg-btn" data-ai-subtab="review">Разбор</button>
+        <button type="button" class="seg-btn" data-ai-subtab="fridge">Холодильник</button>
+        <button type="button" class="seg-btn" data-ai-subtab="menu">Меню</button>
+        <button type="button" class="seg-btn" data-ai-subtab="plan">План</button>
+      </div>
+
+      <!-- Чат -->
+      <div id="ai-sub-chat" class="ai-subview">
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-bubble is-assistant">Спросите о питании, подборе ужина или попросите «Добавь творог 150 г в перекус» — я вижу ваш профиль и дневник за сегодня.</div>
+        </div>
+        <div class="chat-presets">
+          <button type="button" class="chip-outline" data-chat-preset="Чем добрать белок вечером?">Чем добрать белок?</button>
+          <button type="button" class="chip-outline" data-chat-preset="Что лучше съесть на ужин в остаток нормы?">Что на ужин?</button>
+          <button type="button" class="chip-outline" data-chat-preset="Добавь творог 5% 150 г в перекус">Добавь творог 150 г</button>
+          <button id="clearChatBtn" type="button" class="btn-ghost" style="margin-left:auto;">Очистить</button>
+        </div>
+        <form id="chatForm" class="chat-bar">
+          <input id="chatInput" type="text" placeholder="Спросите о питании или добавьте блюдо" required>
+          <button id="chatSendBtn" type="submit" class="chat-send-btn" aria-label="Отправить">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 19V5M5 12l7-7 7 7"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Разбор дня / недели -->
+      <div id="ai-sub-review" class="ai-subview" hidden>
+        <div class="segmented" style="margin-bottom:14px;">
+          <button type="button" class="seg-btn is-active" data-review-period="day">День</button>
+          <button type="button" class="seg-btn" data-review-period="week">Неделя</button>
+        </div>
+        <button id="runReviewBtn" type="button" class="btn-primary">
+          <span class="btn-label">Сделать разбор от AI</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+        <div id="reviewResult" class="ai-stack" hidden></div>
+      </div>
+
+      <!-- Фото холодильника -->
+      <div id="ai-sub-fridge" class="ai-subview" hidden>
+        <form id="fridgeForm" class="profile-form" style="margin-top:0;">
+          <input id="fridgeFileInput" type="file" accept="image/*" hidden>
+          <button id="fridgePickBtn" type="button" class="btn-secondary" style="width:100%;">Выбрать фото холодильника или продуктов</button>
+          <span id="fridgeFileName" class="screen-eyebrow">Фото не выбрано</span>
+          <div class="field">
+            <input id="fridgeCommentInput" type="text" placeholder="Пожелание (например: быстро, до 15 минут)">
+          </div>
+          <button id="fridgeSubmitBtn" type="submit" class="btn-primary">
+            <span class="btn-label">Подобрать 3 рецепта</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div id="fridgeResult" class="ai-stack" hidden></div>
+      </div>
+
+      <!-- Фото меню ресторана -->
+      <div id="ai-sub-menu" class="ai-subview" hidden>
+        <form id="menuForm" class="profile-form" style="margin-top:0;">
+          <input id="menuFileInput" type="file" accept="image/*" hidden>
+          <button id="menuPickBtn" type="button" class="btn-secondary" style="width:100%;">Выбрать фото меню ресторана</button>
+          <span id="menuFileName" class="screen-eyebrow">Фото не выбрано</span>
+          <div class="field">
+            <input id="menuCommentInput" type="text" placeholder="Пожелание (например: без свинины)">
+          </div>
+          <button id="menuSubmitBtn" type="submit" class="btn-primary">
+            <span class="btn-label">Выбрать 3 лучших блюда</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div id="menuResult" class="ai-stack" hidden></div>
+      </div>
+
+      <!-- План питания -->
+      <div id="ai-sub-plan" class="ai-subview" hidden>
+        <form id="planForm" class="profile-form" style="margin-top:0;">
+          <div class="field">
+            <label for="planPeriodSelect">Период</label>
+            <select id="planPeriodSelect">
+              <option value="day">На 1 день</option>
+              <option value="week">На неделю (7 дней)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="planPrefsInput">Предпочтения</label>
+            <input id="planPrefsInput" type="text" placeholder="курица, гречка, творог">
+          </div>
+          <div class="field">
+            <label for="planRestrictionsInput">Ограничения</label>
+            <input id="planRestrictionsInput" type="text" placeholder="без лактозы, без орехов">
+          </div>
+          <button id="planSubmitBtn" type="submit" class="btn-primary">
+            <span class="btn-label">Составить план питания</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </form>
+        <div id="planResult" class="ai-stack" hidden></div>
+      </div>
+    </section>
+
+    <!-- ЭКРАН 4: ПРОФИЛЬ (Аккаунт, Pro, вес, нормы, достижения) -->
+    <section id="tab-profile" class="tab-view" hidden>
+      <h1 class="screen-title" style="margin-bottom:18px;">Профиль</h1>
+
+      <!-- Карточка аккаунта (Google / Email) -->
+      <div class="card account-card">
+        <div class="account-top">
+          <div class="account-avatar" id="accountAvatar">Г</div>
+          <div class="account-meta">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <strong id="accountName" style="font-size:16px;">Гость</strong>
+              <span id="accountPlanBadge" class="plan-badge">Free</span>
+            </div>
+            <div id="accountEmail" class="screen-eyebrow" style="margin:2px 0 0;">Войдите через Google для синхронизации</div>
+          </div>
+        </div>
+        <div class="account-actions">
+          <button id="openAuthBtn" type="button" class="btn-inline-black" style="flex:1;">Войти через Google / Email</button>
+          <button id="logoutBtn" type="button" class="btn-secondary" hidden>Выйти</button>
+        </div>
+      </div>
+
+      <!-- Карточка подписки и оплаты -->
+      <div class="card pro-banner-card" style="margin-top:12px;margin-bottom:12px;">
+        <div>
+          <div style="font-size:16px;font-weight:800;letter-spacing:-0.02em;" id="proCardTitle">Тариф Free</div>
+          <p id="proCardDesc" class="screen-eyebrow" style="margin:4px 0 0;">10 AI-запросов в день. Перейдите на Pro для 200 запросов/день.</p>
+        </div>
+        <button id="openBillingBtn" type="button" class="btn-inline-black" style="background:var(--accent);color:#FFFFFF;white-space:nowrap;">Оплата / Pro</button>
+      </div>
+
+      <div class="stat-pair">
+        <div class="card">
+          <div class="stat-card-label">Вес сейчас</div>
+          <div id="weightLatestVal" class="med-num">—</div>
+        </div>
+        <div class="card">
+          <div class="stat-card-label">За период</div>
+          <div id="weightDeltaVal" class="med-num">0 кг</div>
+        </div>
+      </div>
+
+      <div class="card weight-chart-card">
+        <div class="stat-card-label">Динамика веса</div>
+        <div id="weightLineChart"></div>
+        <form id="weightForm" class="weight-inline-form">
+          <input id="weightDateInput" type="date" hidden>
+          <input id="weightKgInput" type="number" step="0.1" min="30" max="300" placeholder="Вес сегодня, кг" required>
+          <button type="submit" class="btn-inline-black">Записать</button>
+        </form>
+      </div>
+
+      <div class="kv-list" style="margin-top:10px;">
+        <div class="kv-row"><span>Цель</span><span id="profSummaryGoal" class="kv-val">Поддержание</span></div>
+        <div class="kv-row"><span>Дневная норма</span><span id="normCalories" class="kv-val">2 000 ккал</span></div>
+        <div class="kv-row"><span>Белок</span><span id="normProtein" class="kv-val">125 г</span></div>
+        <div class="kv-row"><span>Жиры / Углеводы</span><span id="normFatCarbs" class="kv-val">67 / 225 г</span></div>
+        <div class="kv-row"><span>Вода</span><span id="normWater" class="kv-val">2,1 л</span></div>
+        <div class="kv-row"><span>Серия / Лучшая</span><span id="statStreakSummary" class="kv-val">0 / 0 дн.</span></div>
+      </div>
+
+      <h2 class="section-title">Подключённые AI-модели</h2>
+      <div id="aiProvidersList" class="payment-methods"></div>
+
+      <h2 class="section-title">Параметры и расчёт нормы</h2>
+      <form id="profileForm" class="profile-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="profGender">Пол</label>
+            <select id="profGender">
+              <option value="male">Мужской</option>
+              <option value="female">Женский</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="profAge">Возраст</label>
+            <input id="profAge" type="number" min="12" max="110" value="30" required>
+          </div>
+          <div class="field">
+            <label for="profHeight">Рост (см)</label>
+            <input id="profHeight" type="number" min="100" max="250" step="0.5" value="170" required>
+          </div>
+          <div class="field">
+            <label for="profWeight">Вес (кг)</label>
+            <input id="profWeight" type="number" min="30" max="300" step="0.1" value="70" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="profActivity">Активность</label>
+          <select id="profActivity">
+            <option value="sedentary">Сидячий образ жизни</option>
+            <option value="light">Лёгкая (1–3 раза в неделю)</option>
+            <option value="moderate" selected>Умеренная (3–5 раз в неделю)</option>
+            <option value="active">Высокая (6–7 раз в неделю)</option>
+            <option value="very_active">Очень высокая</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="profGoal">Цель</label>
+          <select id="profGoal">
+            <option value="lose">Похудение</option>
+            <option value="maintain" selected>Поддержание</option>
+            <option value="gain">Набор</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Сохранить параметры</button>
+      </form>
+
+      <h2 class="section-title">Достижения</h2>
+      <div id="achievementsGrid" class="ach-grid"></div>
+    </section>
+  </div>
+
+  <!-- ОВЕРЛЕЙ КАМЕРЫ / ВВОДА ЕДЫ (Макет 2) -->
+  <div id="cameraOverlay" class="overlay-screen camera-overlay" hidden>
+    <div class="camera-inner">
+      <div class="camera-topbar">
+        <button id="closeCameraBtn" type="button">Закрыть</button>
+        <button id="toggleVoiceModeBtn" type="button" class="muted-btn">Текст / Голос</button>
+      </div>
+
+      <input id="cameraInput" type="file" accept="image/*" capture="environment" hidden>
+      <input id="galleryInput" type="file" accept="image/*" hidden>
+      <input id="labelFileInput" type="file" accept="image/*" capture="environment" hidden>
+
+      <!-- Режим фото / этикетки / штрихкода -->
+      <div id="camPhotoSection" class="cam-photo-section">
+        <div id="cameraViewfinder" class="viewfinder">
+          <span class="vf-corner vf-tl"></span>
+          <span class="vf-corner vf-tr"></span>
+          <span class="vf-corner vf-bl"></span>
+          <span class="vf-corner vf-br"></span>
+          <div id="vfPlaceholder" class="vf-placeholder">
+            <div class="vf-placeholder-ring">
+              <div class="vf-placeholder-core"></div>
+            </div>
+            <p class="vf-placeholder-text">Нажмите или перетащите фото сюда</p>
+          </div>
+          <video id="liveCameraVideo" autoplay playsinline muted hidden></video>
+          <img id="previewImage" src="" alt="Фото блюда" hidden>
+          <video id="barcodeVideo" autoplay playsinline muted hidden></video>
+        </div>
+
+        <div class="camera-modes" role="tablist">
+          <button type="button" class="camera-mode-btn is-active" data-cam-mode="food">Еда</button>
+          <button type="button" class="camera-mode-btn" data-cam-mode="barcode">Штрихкод</button>
+          <button type="button" class="camera-mode-btn" data-cam-mode="label">Этикетка</button>
+        </div>
+
+        <div id="camFoodExtra" style="display:flex;flex-direction:column;gap:8px;flex-shrink:0;">
+          <input id="commentInput" class="camera-input-dark" type="text" placeholder="Комментарий (порция, без масла...)">
+          <button id="analyzeBtn" type="button" class="btn-white-pill" hidden>
+            <span class="btn-label">Анализировать через Gemini</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div id="camBarcodeExtra" style="display:flex;flex-direction:column;gap:10px;" hidden>
+          <form id="barcodeForm" style="display:flex;gap:8px;">
+            <input id="barcodeInput" class="camera-input-dark" type="text" inputmode="numeric" placeholder="Введите штрихкод (например 460...)">
+            <button type="submit" class="btn-white-pill" style="width:auto;height:46px;padding:0 18px;font-size:14px;">Найти</button>
+          </form>
+          <div id="barcodeResultBox" hidden></div>
+        </div>
+      </div>
+
+      <!-- Режим голос / текст -->
+      <form id="voiceTextForm" style="display:flex;flex-direction:column;gap:12px;" hidden>
+        <p style="margin:0;font-size:14px;color:#a3a3a0;">Опишите, что вы съели — текстом или голосом:</p>
+        <textarea id="voiceTextInput" class="camera-input-dark" rows="4" placeholder="Например: съел две ложки риса и куриную котлету"></textarea>
+        <button id="voiceRecordBtn" type="button" class="btn-secondary" style="background:#1c1c1b;color:#fff;border-color:#2e2e2c;">Диктовать голосом</button>
+        <button id="voiceParseBtn" type="submit" class="btn-white-pill">
+          <span class="btn-label">Рассчитать КБЖУ</span>
+          <span class="spinner" aria-hidden="true"></span>
+        </button>
+      </form>
+
+      <div id="statusBanner" class="banner" style="background:#1c1c1b;border-color:#333;color:#fff;" hidden></div>
+
+      <div id="cameraShutterBar" class="camera-shutter-bar">
+        <button id="chooseGalleryBtn" type="button" style="justify-self:start;min-height:44px;border:none;background:transparent;color:#fff;font-size:15px;font-weight:600;cursor:pointer;">Галерея</button>
+        <button id="takePhotoBtn" type="button" class="shutter-btn" aria-label="Сфотографировать">
+          <span class="shutter-btn-inner"></span>
+        </button>
+        <button id="clearPhotoBtn" type="button" style="justify-self:end;min-height:44px;border:none;background:transparent;color:#a3a3a0;font-size:14px;font-weight:600;cursor:pointer;" hidden>Сбросить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТА АНАЛИЗА (Макет 5) -->
+  <div id="resultOverlay" class="overlay-screen result-overlay" hidden>
+    <div class="result-inner">
+      <div class="result-topbar">
+        <button id="resultBackBtn" type="button" class="btn-ghost" style="padding-left:0;color:#0a0a0a;">Назад</button>
+        <select id="mealTypeSelect" class="select-pill" style="width:auto;border:none;background:transparent;color:#6b6b6b;font-weight:600;" aria-label="Приём пищи">
+          <option value="breakfast">Завтрак</option>
+          <option value="lunch" selected>Обед</option>
+          <option value="dinner">Ужин</option>
+          <option value="snack">Перекус</option>
+        </select>
+      </div>
+
+      <div id="resultPhotoCard" class="result-photo-card">
+        <img id="resultPreviewImg" src="" alt="Блюдо" hidden>
+        <div id="resultPhotoPlaceholder" class="vf-placeholder" style="width:130px;height:130px;background:#ffffff;">
+          <div class="vf-placeholder-core" style="width:92px;height:92px;"></div>
+        </div>
+      </div>
+
+      <div>
+        <h2 id="resMainTitle" class="screen-title" style="font-size:30px;">Блюдо</h2>
+        <p id="resMainMeta" class="screen-eyebrow" style="margin-top:4px;"></p>
+      </div>
+
+      <div class="result-kcal-row">
+        <div style="display:flex;align-items:baseline;gap:6px;">
+          <span id="resTotalCalories" class="big-num">0</span>
+          <span style="font-size:16px;font-weight:700;">ккал</span>
+        </div>
+        <span id="resKcalRange" class="result-kcal-range"></span>
+      </div>
+
+      <div id="goalScoreBox" class="goal-score-card" hidden>
+        <div class="goal-score-circle"><span id="goalScoreValue">8</span>/10</div>
+        <div>
+          <div style="font-size:13.5px;font-weight:700;">Оценка для вашей цели</div>
+          <p id="goalScoreComment" style="margin:2px 0 0;font-size:13px;color:#6b6b6b;"></p>
+        </div>
+      </div>
+
+      <div class="macro-grid" style="margin-top:0;">
+        <div class="macro-card">
+          <span class="macro-label"><span class="dot dot-orange"></span>Белки</span>
+          <div id="resTotalProtein" class="med-num">0</div>
+          <span class="macro-unit">г</span>
+        </div>
+        <div class="macro-card">
+          <span class="macro-label"><span class="dot dot-black"></span>Жиры</span>
+          <div id="resTotalFat" class="med-num">0</div>
+          <span class="macro-unit">г</span>
+        </div>
+        <div class="macro-card">
+          <span class="macro-label"><span class="dot dot-grey"></span>Углеводы</span>
+          <div id="resTotalCarbs" class="med-num">0</div>
+          <span class="macro-unit">г</span>
+        </div>
+      </div>
+
+      <div id="questionsContainer" hidden></div>
+      <div id="warningsContainer" class="banner" hidden></div>
+      <div id="itemsContainer" class="ai-stack" style="margin-top:0;"></div>
+
+      <button id="saveMealBtn" type="button" class="btn-primary">Сохранить в дневник</button>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ВХОДА / РЕГИСТРАЦИИ (Google + Email) -->
+  <div id="authOverlay" class="overlay-screen result-overlay" hidden>
+    <div class="result-inner">
+      <div class="result-topbar">
+        <button id="authBackBtn" type="button" class="btn-ghost" style="padding-left:0;color:#0a0a0a;">Назад</button>
+        <span class="screen-eyebrow">Аккаунт</span>
+      </div>
+
+      <div>
+        <h2 class="screen-title" style="font-size:30px;">Вход и регистрация</h2>
+        <p class="screen-eyebrow" style="margin-top:6px;">Ваши записи из гостевого режима автоматически перенесутся в аккаунт.</p>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+        <div style="font-weight:700;font-size:15px;">Через Google</div>
+        <div id="googleSignInBtnWrap"></div>
+        <button id="googleFallbackBtn" type="button" class="btn-secondary" style="width:100%;height:50px;font-weight:700;" hidden>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#0A0A0A" d="M21.35 11.1h-9.18v2.98h5.27c-.23 1.38-1.41 4.05-5.27 4.05-3.17 0-5.76-2.63-5.76-5.88s2.59-5.88 5.76-5.88c1.81 0 3.02.77 3.71 1.44l2.53-2.45C16.79 3.84 14.69 3 12.17 3 7.1 3 3 7.1 3 12.25s4.1 9.25 9.17 9.25c5.29 0 8.8-3.72 8.8-8.96 0-.6-.06-1.06-.14-1.44z"/>
+          </svg>
+          Продолжить с Google
+        </button>
+        <p id="googleSetupHint" class="screen-eyebrow" hidden>Для активации кнопки Google укажите GOOGLE_CLIENT_ID в .env на сервере.</p>
+      </div>
+
+      <div class="auth-divider"><span>или по email</span></div>
+
+      <form id="emailAuthForm" class="profile-form" style="margin-top:0;">
+        <div class="field">
+          <label for="authNameInput">Имя (для нового аккаунта)</label>
+          <input id="authNameInput" type="text" placeholder="Алексей">
+        </div>
+        <div class="field">
+          <label for="authEmailInput">Email</label>
+          <input id="authEmailInput" type="email" placeholder="you@example.com" required>
+        </div>
+        <div class="field">
+          <label for="authPasswordInput">Пароль (от 6 символов)</label>
+          <input id="authPasswordInput" type="password" minlength="6" placeholder="••••••" required>
+        </div>
+        <button id="emailAuthSubmitBtn" type="submit" class="btn-primary">Войти или создать аккаунт</button>
+      </form>
+      <div id="authErrorBox" class="banner is-error" hidden></div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН ПОДПИСКИ PRO И СПОСОБОВ ОПЛАТЫ -->
+  <div id="billingOverlay" class="overlay-screen result-overlay" hidden>
+    <div class="result-inner">
+      <div class="result-topbar">
+        <button id="billingBackBtn" type="button" class="btn-ghost" style="padding-left:0;color:#0a0a0a;">Назад</button>
+        <span id="billingCurrentPlanLabel" class="screen-eyebrow">Тариф Free</span>
+      </div>
+
+      <div>
+        <h2 class="screen-title" style="font-size:30px;">Тариф Pro</h2>
+        <p class="screen-eyebrow" style="margin-top:6px;">Максимум возможностей AI-нутрициолога без дневных ограничений.</p>
+      </div>
+
+      <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="pro-feature-row"><span class="dot dot-orange"></span><span>200 AI-запросов в день вместо 10</span></div>
+        <div class="pro-feature-row"><span class="dot dot-orange"></span><span>Анализ фото еды, этикеток, холодильника и меню</span></div>
+        <div class="pro-feature-row"><span class="dot dot-orange"></span><span>Персональный план питания на неделю и список покупок</span></div>
+        <div class="pro-feature-row"><span class="dot dot-orange"></span><span>Облачная синхронизация дневника и веса</span></div>
+      </div>
+
+      <div class="segmented" id="planCodeSegmented">
+        <button type="button" class="seg-btn is-active" data-plan-code="pro_monthly">Месяц · 390 ₽</button>
+        <button type="button" class="seg-btn" data-plan-code="pro_yearly">Год · 2 990 ₽</button>
+      </div>
+
+      <div>
+        <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Способ оплаты</div>
+        <div class="payment-methods" id="paymentMethodsList">
+          <button type="button" class="pay-method-btn" data-provider="yookassa">
+            <span><strong>Карта РФ / СБП (ЮKassa)</strong><br><small>Мир, Visa, Mastercard, СБП</small></span>
+            <span id="statusYookassa" class="pay-status-tag">Ключ в .env</span>
+          </button>
+          <button type="button" class="pay-method-btn" data-provider="stripe">
+            <span><strong>Международная карта (Stripe)</strong><br><small>Visa, Mastercard, Apple Pay, Google Pay</small></span>
+            <span id="statusStripe" class="pay-status-tag">Ключ в .env</span>
+          </button>
+          <button type="button" class="pay-method-btn is-selected" data-provider="demo">
+            <span><strong>Тестовая оплата (Sandbox)</strong><br><small>Мгновенная активация Pro для проверки</small></span>
+            <span class="pay-status-tag is-ready">Доступно</span>
+          </button>
+        </div>
+      </div>
+
+      <button id="checkoutSubmitBtn" type="button" class="btn-primary">
+        <span class="btn-label">Активировать Pro</span>
+        <span class="spinner" aria-hidden="true"></span>
+      </button>
+
+      <div id="billingPaymentsHistory" hidden>
+        <h3 class="section-title" style="margin-top:8px;">История платежей</h3>
+        <div id="paymentsList" class="kv-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКРАН НАСТРОЕК -->
+  <div id="settingsOverlay" class="overlay-screen result-overlay" hidden>
+    <div class="result-inner">
+      <div class="result-topbar">
+        <button id="settingsBackBtn" type="button" class="btn-ghost" style="padding-left:0;color:var(--text);">Назад</button>
+        <span class="screen-eyebrow">Настройки</span>
+      </div>
+
+      <h2 class="screen-title" style="font-size:30px;">Настройки</h2>
+
+      <div class="card setting-group">
+        <div class="setting-label">Тема оформления</div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-set-theme="light">Светлая</button>
+          <button type="button" class="seg-btn" data-set-theme="dark">Тёмная</button>
+        </div>
+      </div>
+
+      <div class="card setting-group">
+        <div class="setting-label">Главный счётчик калорий</div>
+        <div class="segmented">
+          <button type="button" class="seg-btn is-active" data-set-calmode="remaining">Осталось</button>
+          <button type="button" class="seg-btn" data-set-calmode="eaten">Съедено</button>
+        </div>
+      </div>
+
+      <div class="card setting-group">
+        <div class="setting-switch-row">
+          <div>
+            <div class="setting-label" style="margin:0;">Трекер воды на главной</div>
+            <div class="screen-eyebrow">Быстрые кнопки добавления воды</div>
+          </div>
+          <label class="switch">
+            <input id="setShowWater" type="checkbox" checked>
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-label" style="margin-top:6px;">Объём стакана (шаг кнопок)</div>
+        <div class="segmented">
+          <button type="button" class="seg-btn" data-set-waterstep="200">200 / 400</button>
+          <button type="button" class="seg-btn is-active" data-set-waterstep="250">250 / 500</button>
+          <button type="button" class="seg-btn" data-set-waterstep="300">300 / 600</button>
+        </div>
+      </div>
+
+      <div class="card setting-group">
+        <div class="setting-switch-row">
+          <div>
+            <div class="setting-label" style="margin:0;">Напоминания о еде</div>
+            <div class="screen-eyebrow">Уведомления в браузере (завтрак, обед, ужин)</div>
+          </div>
+          <label class="switch">
+            <input id="setReminders" type="checkbox">
+            <span class="switch-slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card setting-group">
+        <div class="setting-label">Экспорт данных</div>
+        <p class="screen-eyebrow" style="margin:0;">Скачать статистику калорий и БЖУ за последние 30 дней в формате CSV.</p>
+        <button id="exportCsvBtn" type="button" class="btn-secondary" style="width:100%;">Скачать дневник (CSV)</button>
+      </div>
+
+      <div class="card setting-group">
+        <div class="setting-label">Адрес сервера API (для Android APK)</div>
+        <div style="display:flex;gap:8px;">
+          <input id="setApiUrlInput" class="select-pill" type="url" placeholder="http://192.168.1.211:8000">
+          <button id="saveApiUrlBtn" type="button" class="btn-inline-black">Сохранить</button>
+        </div>
+        <p class="screen-eyebrow" style="margin:0;">Оставьте пустым для локального веб-сервера.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ (5 элементов с круглой чёрной кнопкой камеры) -->
+  <nav class="bottom-nav" role="tablist" aria-label="Навигация">
+    <div class="bottom-nav-inner">
+      <button class="bnav-btn is-active" type="button" data-tab="today">Сегодня</button>
+      <button class="bnav-btn" type="button" data-tab="diary">Дневник</button>
+      <button id="openCameraNavBtn" class="bnav-camera" type="button" aria-label="Сфотографировать еду">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/>
+          <circle cx="12" cy="13" r="3"/>
+        </svg>
+      </button>
+      <button class="bnav-btn" type="button" data-tab="ai">Нутрициолог</button>
+      <button class="bnav-btn" type="button" data-tab="profile">Профиль</button>
+    </div>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <script src="./config.js"></script>
+  <script src="./app.js" defer></script>
+  <script src="./ai_ui.js" defer></script>
+  <script src="./auth_billing_ui.js" defer></script>
+  <script src="./settings_ui.js" defer></script>
+</body>
+</html>

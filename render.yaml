@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: kcal-snap-api
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-120b
+      - key: NVIDIA_API_KEY
+        sync: false
+      - key: NVIDIA_MODEL
+        value: nvidia/nemotron-3.5-super-vl-120b-a12b
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: DEFAULT_AI_PROVIDER
+        value: auto
+      - key: FREE_AI_DAILY_LIMIT
+        value: "10"
+      - key: PRO_AI_DAILY_LIMIT
+        value: "200"

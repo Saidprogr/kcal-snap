@@ -1,0 +1,27 @@
+# Environment
+.env
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Local SQLite database
+data/
+*.db
+*.sqlite3
+
+# Node / Capacitor / Android build
+node_modules/
+android/app/build/
+android/.gradle/
+android/local.properties
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
