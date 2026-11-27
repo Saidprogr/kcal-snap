@@ -52,12 +52,37 @@
 
   function checkPaymentReturnUrl() {
     const params = new URLSearchParams(window.location.search);
+    const authToken = params.get("auth_token");
+    if (authToken) {
+      B.setAuthToken(authToken);
+      window.history.replaceState({}, "", window.location.pathname);
+      B.showToast("Вход через Google выполнен");
+      Promise.all([loadAccountMe(), B.reloadUserData()]);
+      return;
+    }
     if (params.get("payment") === "success") {
       B.showToast("Оплата получена — проверяем статус Pro");
       window.history.replaceState({}, "", window.location.pathname);
     } else if (params.get("payment") === "cancel") {
       B.showToast("Оплата отменена");
       window.history.replaceState({}, "", window.location.pathname);
+    }
+
+    // Listen for Android deep link kcalsnap://auth?token=...
+    const capApp = window.Capacitor?.Plugins?.App;
+    if (capApp && typeof capApp.addListener === "function") {
+      capApp.addListener("appUrlOpen", (event) => {
+        try {
+          const url = new URL(event.url);
+          const tok = url.searchParams.get("token");
+          if (tok) {
+            B.setAuthToken(tok);
+            authOverlay.hidden = true;
+            B.showToast("Вход через Google выполнен");
+            Promise.all([loadAccountMe(), B.reloadUserData()]);
+          }
+        } catch (_e) {}
+      });
     }
   }
 
@@ -72,6 +97,17 @@
     });
 
     googleFallbackBtn?.addEventListener("click", () => {
+      if (publicConfig?.google_enabled) {
+        const isNativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
+        const platform = isNativeApp ? "android" : "web";
+        const rawUid = localStorage.getItem("tarelka_user_id") || "";
+        const guestId = rawUid ? `guest_${rawUid}` : "";
+        const startUrl = B.apiUrl(
+          `/api/auth/google/start?platform=${platform}&guest_id=${encodeURIComponent(guestId)}`
+        );
+        window.open(startUrl, isNativeApp ? "_system" : "_self");
+        return;
+      }
       googleSetupHint.hidden = false;
       B.showToast("Добавьте GOOGLE_CLIENT_ID в .env для входа через Google");
     });
@@ -222,8 +258,14 @@
       googleSetupHint.hidden = false;
       return;
     }
-    googleFallbackBtn.hidden = true;
     googleSetupHint.hidden = true;
+    const isNativeApp = Boolean(window.Capacitor?.isNativePlatform?.());
+    if (isNativeApp) {
+      // In Android APK, open system browser OAuth flow with kcalsnap://auth deep link return
+      googleFallbackBtn.hidden = false;
+      return;
+    }
+    googleFallbackBtn.hidden = true;
     if (googleButtonRendered) return;
 
     if (window.google?.accounts?.id) {

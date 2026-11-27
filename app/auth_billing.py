@@ -15,6 +15,7 @@ from app.config import (
     DB_PATH,
     FREE_AI_DAILY_LIMIT,
     GOOGLE_CLIENT_ID,
+    GOOGLE_CLIENT_SECRET,
     PRO_AI_DAILY_LIMIT,
     STRIPE_PRICE_MONTHLY,
     STRIPE_PRICE_YEARLY,
@@ -290,6 +291,35 @@ async def auth_with_google_id_token(credential: str, guest_user_id: str = "") ->
     if guest_user_id:
         migrate_guest_data(guest_user_id, user_id)
     return {"token": token, "user": _serialize_user(row)}
+
+
+async def auth_with_google_code(code: str, redirect_uri: str, guest_user_id: str = "") -> Dict[str, Any]:
+    """Exchange Google OAuth authorization code (used by Android system-browser login)."""
+    if not GOOGLE_CLIENT_ID or not GOOGLE_CLIENT_SECRET:
+        raise ValueError("На сервере не заданы GOOGLE_CLIENT_ID и GOOGLE_CLIENT_SECRET.")
+
+    try:
+        async with httpx.AsyncClient(timeout=15.0) as client:
+            token_resp = await client.post(
+                "https://oauth2.googleapis.com/token",
+                data={
+                    "code": code,
+                    "client_id": GOOGLE_CLIENT_ID,
+                    "client_secret": GOOGLE_CLIENT_SECRET,
+                    "redirect_uri": redirect_uri,
+                    "grant_type": "authorization_code",
+                },
+            )
+    except httpx.RequestError:
+        raise ValueError("Не удалось обменять код Google.")
+
+    if not token_resp.is_success:
+        raise ValueError(f"Ошибка обмена кода Google ({token_resp.status_code}).")
+
+    id_token = token_resp.json().get("id_token")
+    if not id_token:
+        raise ValueError("Google не вернул id_token.")
+    return await auth_with_google_id_token(id_token, guest_user_id=guest_user_id)
 
 
 def activate_pro_plan(user_id: str, plan_code: str, provider: str, external_id: str = "") -> Dict[str, Any]:

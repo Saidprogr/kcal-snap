@@ -2,9 +2,10 @@ from contextlib import asynccontextmanager
 from datetime import date as dt_date
 from typing import Any, Dict, Optional, Tuple
 
+from urllib.parse import urlencode
 from fastapi import FastAPI, File, Form, HTTPException, Query, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from app.ai_features import (
@@ -23,6 +24,7 @@ from app.ai_providers import list_providers_status
 from app.auth_billing import (
     activate_pro_plan,
     auth_with_email,
+    auth_with_google_code,
     auth_with_google_id_token,
     create_checkout,
     get_public_auth_billing_config,
@@ -32,7 +34,7 @@ from app.auth_billing import (
     list_user_payments,
     logout_token,
 )
-from app.config import FREE_AI_DAILY_LIMIT, PRO_AI_DAILY_LIMIT, STATIC_DIR, load_system_prompt
+from app.config import APP_PUBLIC_URL, FREE_AI_DAILY_LIMIT, GOOGLE_CLIENT_ID, PRO_AI_DAILY_LIMIT, STATIC_DIR, load_system_prompt
 from app.database import (
     add_favorite,
     add_meal,
@@ -194,6 +196,55 @@ async def auth_google(request: Request, payload: GoogleAuthRequest):
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc))
     return res
+
+
+@app.get("/api/auth/google/start")
+async def auth_google_start(
+    request: Request,
+    platform: str = Query(default="android"),
+    guest_id: str = Query(default=""),
+):
+    if not GOOGLE_CLIENT_ID:
+        raise HTTPException(status_code=400, detail="GOOGLE_CLIENT_ID не настроен на сервере.")
+    base = APP_PUBLIC_URL or str(request.base_url).rstrip("/")
+    redirect_uri = f"{base}/api/auth/google/callback"
+    state_str = f"{platform}|{guest_id[:64]}"
+    params = urlencode(
+        {
+            "client_id": GOOGLE_CLIENT_ID,
+            "redirect_uri": redirect_uri,
+            "response_type": "code",
+            "scope": "openid email profile",
+            "access_type": "online",
+            "prompt": "select_account",
+            "state": state_str,
+        }
+    )
+    return RedirectResponse(f"https://accounts.google.com/o/oauth2/v2/auth?{params}")
+
+
+@app.get("/api/auth/google/callback")
+async def auth_google_callback(
+    request: Request,
+    code: Optional[str] = Query(default=None),
+    state: str = Query(default="web|"),
+):
+    if not code:
+        raise HTTPException(status_code=400, detail="Код авторизации Google не получен.")
+    parts = state.split("|", 1)
+    platform = parts[0] if parts else "web"
+    guest_id = parts[1] if len(parts) > 1 else ""
+    base = APP_PUBLIC_URL or str(request.base_url).rstrip("/")
+    redirect_uri = f"{base}/api/auth/google/callback"
+    try:
+        res = await auth_with_google_code(code=code, redirect_uri=redirect_uri, guest_user_id=guest_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+    token = res["token"]
+    if platform == "android":
+        return RedirectResponse(f"kcalsnap://auth?token={token}")
+    return RedirectResponse(f"{base}/?auth_token={token}")
 
 
 @app.post("/api/auth/email")

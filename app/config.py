@@ -42,8 +42,9 @@ PRO_AI_DAILY_LIMIT = int(os.getenv("PRO_AI_DAILY_LIMIT", "200"))
 # Public URL for payment redirects
 APP_PUBLIC_URL = os.getenv("APP_PUBLIC_URL", "http://127.0.0.1:8000").rstrip("/")
 
-# Google OAuth (Sign-In)
+# Google OAuth (Sign-In for Web + Android APK)
 GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
 
 # Billing providers (keys stay strictly on backend)
 YOOKASSA_SHOP_ID = os.getenv("YOOKASSA_SHOP_ID", "").strip()
