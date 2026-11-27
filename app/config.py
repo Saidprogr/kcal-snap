@@ -39,11 +39,20 @@ REQUEST_TIMEOUT_SECONDS = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "60"))
 FREE_AI_DAILY_LIMIT = int(os.getenv("FREE_AI_DAILY_LIMIT", "10"))
 PRO_AI_DAILY_LIMIT = int(os.getenv("PRO_AI_DAILY_LIMIT", "200"))
 
-# Public URL for payment redirects
-APP_PUBLIC_URL = os.getenv("APP_PUBLIC_URL", "http://127.0.0.1:8000").rstrip("/")
+# Public URL for payment & OAuth redirects (Render sets RENDER_EXTERNAL_URL automatically)
+APP_PUBLIC_URL = (
+    os.getenv("APP_PUBLIC_URL")
+    or os.getenv("RENDER_EXTERNAL_URL")
+    or "http://127.0.0.1:8000"
+).rstrip("/")
 
-# Google OAuth (Sign-In for Web + Android APK)
-GOOGLE_CLIENT_ID = os.getenv("GOOGLE_CLIENT_ID", "").strip()
+# Google OAuth (Client ID is public; Client Secret stays strictly in .env / Render Env)
+GOOGLE_CLIENT_ID = (
+    os.getenv(
+        "GOOGLE_CLIENT_ID",
+        "592130256033-o7cj5640bs0k26aih48us1gh8oms4dlv.apps.googleusercontent.com",
+    ).strip()
+)
 GOOGLE_CLIENT_SECRET = os.getenv("GOOGLE_CLIENT_SECRET", "").strip()
 
 # Billing providers (keys stay strictly on backend)
