@@ -1765,3 +1765,46 @@ body.is-apk .bnav-camera {
 body.is-apk .apk-hide {
   display: none !important;
 }
+
+/* Subtle non-intrusive ad slot (hidden automatically for Pro users) */
+body.is-pro .ad-slot {
+  display: none !important;
+}
+
+.ad-slot {
+  margin-top: 20px;
+}
+
+.ad-banner-card {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-card);
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ad-badge {
+  display: inline-block;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-bottom: 4px;
+}
+
+.ad-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.ad-sub {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}

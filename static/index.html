@@ -140,6 +140,9 @@
           </div>
           <div id="favoritesList" class="quick-list"></div>
           <div id="frequentList" class="quick-list" hidden></div>
+
+          <!-- Рекламный блок (скрывается на тарифе Pro) -->
+          <div class="ad-slot" data-ad-placement="today" aria-label="Реклама"></div>
         </div>
       </div>
     </main>
@@ -176,6 +179,7 @@
 
       <h2 class="section-title">Предыдущие дни</h2>
       <div id="previousDaysList" class="kv-list"></div>
+      <div class="ad-slot" data-ad-placement="diary" aria-label="Реклама"></div>
     </section>
 
     <!-- ЭКРАН 3: НУТРИЦИОЛОГ (AI-функции) -->
@@ -617,6 +621,7 @@
       </div>
 
       <div class="card" style="display:flex;flex-direction:column;gap:10px;">
+        <div class="pro-feature-row"><span class="dot dot-orange"></span><span>Без рекламы на сайте и в Android APK</span></div>
         <div class="pro-feature-row"><span class="dot dot-orange"></span><span>200 AI-запросов в день вместо 10</span></div>
         <div class="pro-feature-row"><span class="dot dot-orange"></span><span>Анализ фото еды, этикеток, холодильника и меню</span></div>
         <div class="pro-feature-row"><span class="dot dot-orange"></span><span>Персональный план питания на неделю и список покупок</span></div>
@@ -768,5 +773,6 @@
   <script src="./ai_ui.js" defer></script>
   <script src="./auth_billing_ui.js" defer></script>
   <script src="./settings_ui.js" defer></script>
+  <script src="./ads_ui.js" defer></script>
 </body>
 </html>

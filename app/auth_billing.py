@@ -10,6 +10,8 @@ from typing import Any, Dict, List, Optional
 import httpx
 
 from app.config import (
+    ADSENSE_CLIENT_ID,
+    ADSENSE_SLOT_ID,
     APP_PUBLIC_URL,
     CRYPTOBOT_API_TOKEN,
     DATA_DIR,
@@ -579,5 +581,10 @@ def get_public_auth_billing_config() -> Dict[str, Any]:
         "limits": {
             "free": FREE_AI_DAILY_LIMIT,
             "pro": PRO_AI_DAILY_LIMIT,
+        },
+        "ads": {
+            "enabled": True,
+            "adsense_client_id": ADSENSE_CLIENT_ID,
+            "adsense_slot_id": ADSENSE_SLOT_ID,
         },
     }

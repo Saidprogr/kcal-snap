@@ -334,6 +334,7 @@
 
       accountPlanBadge.textContent = isPro ? "Pro" : "Free";
       accountPlanBadge.classList.toggle("is-pro", isPro);
+      document.body.classList.toggle("is-pro", isPro);
 
       openAuthBtn.hidden = !user.is_guest;
       logoutBtn.hidden = Boolean(user.is_guest);

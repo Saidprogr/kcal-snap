@@ -67,6 +67,10 @@ STRIPE_PRICE_YEARLY = os.getenv("STRIPE_PRICE_YEARLY", "").strip()
 CRYPTOBOT_API_TOKEN = os.getenv("CRYPTOBOT_API_TOKEN", "").strip()
 NOWPAYMENTS_API_KEY = os.getenv("NOWPAYMENTS_API_KEY", "").strip()
 
+# Ads (Google AdSense for web / banner slot; hidden automatically for Pro users)
+ADSENSE_CLIENT_ID = os.getenv("ADSENSE_CLIENT_ID", "").strip()
+ADSENSE_SLOT_ID = os.getenv("ADSENSE_SLOT_ID", "").strip()
+
 MAX_IMAGE_SIDE = 1280
 JPEG_QUALITY = 85
 DEFAULT_DAILY_CALORIES = 2000
