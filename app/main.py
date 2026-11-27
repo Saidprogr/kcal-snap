@@ -27,12 +27,14 @@ from app.auth_billing import (
     auth_with_google_code,
     auth_with_google_id_token,
     create_checkout,
+    downgrade_user_to_free,
     get_public_auth_billing_config,
     get_user_by_id,
     get_user_by_token,
     init_auth_billing_db,
     list_user_payments,
     logout_token,
+    verify_stripe_signature,
 )
 from app.config import APP_PUBLIC_URL, FREE_AI_DAILY_LIMIT, GOOGLE_CLIENT_ID, PRO_AI_DAILY_LIMIT, STATIC_DIR, load_system_prompt
 from app.database import (
@@ -297,10 +299,18 @@ async def webhook_yookassa(request: Request):
 
 @app.post("/api/billing/webhook/stripe")
 async def webhook_stripe(request: Request):
-    body = await request.json()
-    if body.get("type") == "checkout.session.completed":
-        obj = (body.get("data") or {}).get("object") or {}
-        meta = obj.get("metadata") or {}
+    raw_body = await request.body()
+    sig = request.headers.get("Stripe-Signature", "")
+    if not verify_stripe_signature(raw_body, sig):
+        raise HTTPException(status_code=400, detail="Invalid Stripe signature.")
+
+    import json as _json
+    body = _json.loads(raw_body.decode("utf-8"))
+    event_type = body.get("type")
+    obj = (body.get("data") or {}).get("object") or {}
+    meta = obj.get("metadata") or {}
+
+    if event_type == "checkout.session.completed":
         uid = meta.get("user_id") or obj.get("client_reference_id")
         plan_code = meta.get("plan_code") or "pro_monthly"
         if uid:
@@ -310,6 +320,10 @@ async def webhook_stripe(request: Request):
                 provider="stripe",
                 external_id=str(obj.get("id") or ""),
             )
+    elif event_type == "customer.subscription.deleted":
+        uid = meta.get("user_id")
+        if uid:
+            downgrade_user_to_free(uid)
     return {"received": True}
 
 

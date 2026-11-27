@@ -22,6 +22,7 @@ from app.config import (
     STRIPE_PRICE_MONTHLY,
     STRIPE_PRICE_YEARLY,
     STRIPE_SECRET_KEY,
+    STRIPE_WEBHOOK_SECRET,
     YOOKASSA_SECRET_KEY,
     YOOKASSA_SHOP_ID,
 )
@@ -521,6 +522,39 @@ async def create_checkout(user_id: str, plan_code: str, provider: str) -> Dict[s
         )
 
     raise ValueError("Неподдерживаемый способ оплаты.")
+
+
+def verify_stripe_signature(payload_bytes: bytes, sig_header: str) -> bool:
+    """Verify Stripe-Signature header using HMAC-SHA256 when STRIPE_WEBHOOK_SECRET is configured."""
+    if not STRIPE_WEBHOOK_SECRET:
+        return True
+    if not sig_header:
+        return False
+    parts = {}
+    for item in sig_header.split(","):
+        if "=" in item:
+            k, v = item.split("=", 1)
+            parts[k.strip()] = v.strip()
+    ts = parts.get("t")
+    v1 = parts.get("v1")
+    if not ts or not v1:
+        return False
+    signed_payload = f"{ts}.".encode("utf-8") + payload_bytes
+    expected = hmac.new(
+        STRIPE_WEBHOOK_SECRET.encode("utf-8"),
+        signed_payload,
+        hashlib.sha256,
+    ).hexdigest()
+    return hmac.compare_digest(expected, v1)
+
+
+def downgrade_user_to_free(user_id: str) -> None:
+    with _conn() as conn:
+        conn.execute(
+            "UPDATE users SET plan = 'free', plan_expires_at = NULL WHERE id = ?",
+            (user_id,),
+        )
+        conn.commit()
 
 
 def list_user_payments(user_id: str) -> List[Dict[str, Any]]:
